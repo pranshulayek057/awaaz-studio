@@ -1,10 +1,15 @@
-# Awaaz Studio v1.1.1
+# Awaaz Studio v1.1.2
 
 Paste a script and get a voice track with original music and sound effects. It runs in the browser on PC and phone. There are no charges, accounts or limits.
 
 **Open the app:** https://pranshulayek057.github.io/awaaz-studio/
 
 The first audio downloads the voice engine and model once (about 105 MB). After that the app also works offline. Updates install by themselves.
+
+## New in v1.1.2
+- **A drawn, moving scene for every theme:** forest, moonlit village, neon city, candy land and desert sunrise. The scene reacts to the audio.
+- **New player:** drag on the timeline to move through the audio. The voices talk while they speak.
+- **History** shows the shape of every audio.
 
 ## New in v1.1.1
 - **Bold Dark theme:** black with bright colours.
@@ -37,7 +42,7 @@ music: funny
 - Leave out the voice to let the app choose it.
 
 ## Copyright
-© Pranshu Layek. All rights reserved. This covers the app's own files: `index.html`, `app.js`, `app.css`, `auto.js`, `engine.js`, `signin.html`, `sw.js`, `manifest.json` and the icons.
+© Pranshu Layek. All rights reserved. This covers the app's own files: `index.html`, `app.js`, `app.css`, `auto.js`, `scene.js`, `engine.js`, `signin.html`, `sw.js`, `manifest.json` and the icons.
 
 Other parts keep their own licences:
 - Kokoro-82M voice model and voice files: Apache 2.0

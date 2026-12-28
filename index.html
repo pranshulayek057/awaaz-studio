@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Awaaz Studio</title>
 <meta name="description" content="Paste a script and get a voice track with original music.">
-<meta name="theme-color" content="#10312b">
+<meta name="theme-color" content="#0f3d35">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="app.css">
 <script>try{var d=document.documentElement;if(localStorage.getItem('awaaz.pin'))d.classList.add('locked');d.dataset.theme=localStorage.getItem('awaaz.theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'midnight':'forest')}catch(e){}</script>
@@ -13,12 +13,12 @@
 <body>
 <canvas id="bgc" aria-hidden="true"></canvas>
 <header><div><div id="wv" aria-hidden="true"></div><div><h1>Awaaz Studio</h1><p>Paste a script. Get a voice track with original music.</p></div>
-<div id="tools"><button id="inst" hidden>Install app</button><button id="hb">History</button><button id="syb" data-s="">Sync</button><button id="lk" hidden>Lock</button><button id="thb">Theme</button><button id="set">Settings</button></div></div></header>
+<div id="tools"><button id="inst" hidden data-i="down">Install app</button><button id="hb" data-i="clock">History</button><button id="syb" data-s="">Sync</button><button id="lk" hidden data-i="lock">Lock</button><button id="thb" data-i="brush">Theme</button><button id="set" data-i="gear">Settings</button></div></div></header>
 <main>
-<section id="sc"><h2><label for="src">Script</label></h2>
+<section id="sc"><h2 data-i="pen"><label for="src">Script</label></h2>
 <textarea id="src" spellcheck="false" placeholder="0-5 | female, happy | Words to speak"></textarea>
 <div class="row"><button class="go" id="go">Create audio</button><button id="stop" hidden>Cancel</button><button id="paste">Paste script</button><button id="ex1">English example</button><button id="ex2">Hindi example</button><button id="clr">Clear</button></div>
-<div id="stat" role="status"><span id="st"></span><div id="bar"><i></i></div></div><div id="err" role="alert"></div>
+<div id="stat"><span id="sf" class="talk" aria-hidden="true"></span><span id="st" role="status"></span><div id="bar"><i></i></div></div><div id="err" role="alert"></div>
 <details><summary>How to write a script</summary>
 <p>Write one line for each part: <code>time | voice | words</code></p>
 <p><code>0-5 | female, happy | Golu loved hide and seek.</code><br><code>5-8 | kid | Nobody can see me!</code><br><code>8 | sfx | sneeze</code></p>
@@ -27,22 +27,23 @@
 <p class="mut">The time is in seconds and may be left empty. Moods: happy, excited, sad, scared, angry, slow, fast, loud, soft, bold, calm. Hindi works best in Devanagari (नमस्ते). Hinglish is converted to Devanagari before it is spoken.</p>
 <button id="cp">Copy instructions for Claude</button></details>
 </section>
-<section id="sm"><h2>Music</h2><div class="chips" id="moods"></div>
+<section id="sm"><h2 data-i="note">Music</h2><div class="chips" id="moods"></div>
 <label class="r"><span>Music volume</span><input type="range" id="mv" min="0" max="100" value="45"><output id="mvo">45</output></label>
 <label class="r"><span>Effect volume</span><input type="range" id="fv" min="0" max="150" value="100"><output id="fvo">100</output></label>
 <div class="row"><button id="tune">New tune</button><span class="mut">Tune number <b id="seed"></b></span></div>
-<div class="sp"><h2>Voices</h2><div class="chips" role="group" aria-label="Sample language"><button id="lE" aria-pressed="true">English</button><button id="lH" aria-pressed="false">हिन्दी</button></div></div>
+<div class="sp"><h2 data-i="mic">Voices</h2><div class="chips" role="group" aria-label="Sample language"><button id="lE" aria-pressed="true">English</button><button id="lH" aria-pressed="false">हिन्दी</button></div></div>
 <div id="vs"></div>
 <details><summary>Sound effects</summary><div class="chips" id="fx" style="margin-top:8px"></div></details>
 </section>
-<section class="full" id="res"><h2 id="rt">Your audio</h2><canvas id="tl" role="img" aria-label="Timeline of the audio. Select a point to play from there."></canvas><audio id="au" controls></audio>
+<section class="full" id="res"><h2 data-i="wave"><span id="rt">Your audio</span></h2><canvas id="tl" role="slider" tabindex="0" aria-label="Position in the audio" aria-valuemin="0"></canvas><audio id="au"></audio>
+<div class="pl"><button id="pp" aria-label="Play"></button><span id="ct">0:00 / 0:00</span><label><span data-i="vol"></span><input type="range" id="av" min="0" max="100" value="100" aria-label="Volume"></label></div>
 <div class="row"><button class="go" id="d1">Download full mix</button><button id="sh" hidden>Share</button><button id="d2">Voice only</button><button id="d3">Music only</button><button id="d4">Captions (.srt)</button><button id="d5">Record (.txt)</button><div class="chips" role="group" aria-label="File type"><button id="fM">MP3</button><button id="fW">WAV</button></div></div>
 <p class="mut" id="stale" hidden>You made changes. Select “Create audio” to update. Unchanged lines are ready in a moment.</p>
 <p class="mut">Keep the record file. It shows the date, the script and the licences if anyone questions the audio.</p></section>
-<section class="full" id="sl"><h2>Lines</h2><div class="mut" id="none">Your script lines will appear here.</div><ol id="ls"></ol></section>
-<section class="full" id="sh2"><div class="dh"><h2>History</h2><span class="mut" id="hc"></span></div><p class="mut" id="hn">Every audio you create is saved here with its script.</p><input type="search" id="hq" placeholder="Search by title or words" aria-label="Search history" hidden><div id="hl" style="margin-top:8px"></div><button id="hm" hidden style="margin-top:10px">Show more</button></section>
+<section class="full" id="sl"><h2 data-i="list">Lines</h2><div class="mut" id="none">Your script lines will appear here.</div><ol id="ls"></ol></section>
+<section class="full" id="sh2"><div class="dh"><h2 data-i="clock">History</h2><span class="mut" id="hc"></span></div><p class="mut" id="hn">Every audio you create is saved here with its script.</p><input type="search" id="hq" placeholder="Search by title or words" aria-label="Search history" hidden><div id="hl" style="margin-top:8px"></div><button id="hm" hidden style="margin-top:10px">Show more</button></section>
 </main>
-<footer>Awaaz Studio v<span id="ver"></span> · © Pranshu Layek. All rights reserved. · Voices: Kokoro (Apache 2.0). Music and effects are generated by this app.</footer>
+<footer><span>Awaaz Studio v<span id="ver"></span> · © Pranshu Layek. All rights reserved. · Voices: Kokoro (Apache 2.0). Music and effects are generated by this app.</span></footer>
 
 <dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt">Settings</h2><button data-x>Close</button></div>
 <h3>Sync</h3><p class="mut" id="sys" style="margin:0 0 8px"></p><div class="row" style="margin-top:0"><button id="sin">Sign in with Google</button><button id="snow" hidden>Sync now</button><button id="sout" hidden>Sign out</button></div>

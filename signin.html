@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in · Awaaz Studio</title><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="app.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('awaaz.theme')||'forest'}catch(e){}</script></head>
+<body><header><div><div><h1>Awaaz Studio</h1><p id="sub">Use the same Google account on your phone and PC.</p></div></div></header>
+<main style="grid-template-columns:minmax(0,560px);justify-content:center"><section><h2 id="h">Sign in to sync</h2><p id="t">Your scripts, history and audio will be saved in your private space and will appear on every device where you sign in.</p>
+<div class="row"><button class="go" id="g" disabled>Continue with Google</button><button id="b">Back</button></div><p id="m" class="mut" role="status">Preparing…</p></section></main>
+<script type="module">
+const $=i=>document.getElementById(i),reset=new URLSearchParams(location.search).has('reset'),home=()=>location.replace('index.html');
+if(reset){$('h').textContent='Reset your PIN';$('sub').textContent='Confirm that it is you.';$('t').textContent='Sign in with the Google account that you use for sync. Your PIN will then be removed.'}
+$('b').onclick=home;
+try{const c=await import('./cloud.js');c.ready();$('g').disabled=false;$('m').textContent='';
+$('g').onclick=async()=>{$('g').disabled=true;$('m').textContent='Complete the sign-in in the Google window.';try{const u=await c.signIn();
+ if(reset){if(localStorage.getItem('awaaz.uid')!==u.uid)throw Error('This is not the account that you use for sync on this device.');localStorage.removeItem('awaaz.pin');localStorage.removeItem('awaaz.pinf')}
+ $('m').textContent='Signed in. Opening Awaaz Studio…';home()}
+ catch(e){$('g').disabled=false;const k=e.code||'';$('m').textContent=/popup-closed|cancelled/.test(k)?'The Google window was closed. Please try again.':/popup-blocked/.test(k)?'Your browser blocked the Google window. Allow pop-ups for this site and try again.':/network/.test(k)?'There is no internet connection. Please try again.':(k?'Sign-in did not work ('+k+'). Please try again.':e.message)}}
+}catch(e){$('m').textContent='The sign-in page could not load. Check your internet connection and reload.'}
+</script></body></html>

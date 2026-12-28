@@ -1,6 +1,8 @@
 // Awaaz Studio engine: text -> phonemes -> voice, music, effects, mixing. Runs in a worker.
 import * as ort from './ort.wasm.min.mjs';
 import ESpeak from './espeak-ng.js';
+import {Mp3Encoder} from './lamejs.js';
+import {baseVoice,loan} from './auto.js';
 const VOCAB={";":1,":":2,",":3,".":4,"!":5,"?":6,"—":9,"…":10,"\"":11,"(":12,")":13,"“":14,"”":15," ":16,"̃":17,"ʣ":18,"ʥ":19,"ʦ":20,"ʨ":21,"ᵝ":22,"ꭧ":23,"A":24,"I":25,"O":31,"Q":33,"S":35,"T":36,"W":39,"Y":41,"ᵊ":42,"a":43,"b":44,"c":45,"d":46,"e":47,"f":48,"h":50,"i":51,"j":52,"k":53,"l":54,"m":55,"n":56,"o":57,"p":58,"q":59,"r":60,"s":61,"t":62,"u":63,"v":64,"w":65,"x":66,"y":67,"z":68,"ɑ":69,"ɐ":70,"ɒ":71,"æ":72,"β":75,"ɔ":76,"ɕ":77,"ç":78,"ɖ":80,"ð":81,"ʤ":82,"ə":83,"ɚ":85,"ɛ":86,"ɜ":87,"ɟ":90,"ɡ":92,"ɥ":99,"ɨ":101,"ɪ":102,"ʝ":103,"ɯ":110,"ɰ":111,"ŋ":112,"ɳ":113,"ɲ":114,"ɴ":115,"ø":116,"ɸ":118,"θ":119,"œ":120,"ɹ":123,"ɾ":125,"ɻ":126,"ʁ":128,"ɽ":129,"ʂ":130,"ʃ":131,"ʈ":132,"ʧ":133,"ʊ":135,"ʋ":136,"ʌ":138,"ɣ":139,"ɤ":140,"χ":142,"ʎ":143,"ʒ":147,"ʔ":148,"ˈ":156,"ˌ":157,"ː":158,"ʰ":162,"ʲ":164,"↓":169,"→":171,"↗":172,"↘":173,"ᵻ":177};
 const MODEL='https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx';
 const CDN=p=>['https://cdn.jsdelivr.net/npm/'+p,'https://unpkg.com/'+p];
@@ -13,9 +15,9 @@ let session=null,espMod=null;const styles={},cache=new Map();
 const post=(type,d={},tr=[])=>self.postMessage({type,...d},tr);
 
 // ---------- voices: file, pitch rate, speed, gain ----------
-const EN={female:['af_heart',1,1],'female 2':['af_bella',1,1],'british lady':['bf_emma',1,1],male:['am_michael',1,1],'young man':['am_puck',1,1],kid:['af_river',1.24,1],'kid boy':['am_puck',1.42,1],grandpa:['bm_george',.92,.9],giant:['am_fenrir',.78,.94],tiny:['af_bella',1.5,1.02],whisper:['af_nicole',1,1.06],robot:['am_michael',1,.96,'robot']};
-const HI={female:['hf_alpha',1,1],'female 2':['hf_beta',1,1],'british lady':['hf_beta',1,1],male:['hm_omega',1,1],'young man':['hm_psi',1,1],kid:['hf_beta',1.24,1],'kid boy':['hm_psi',1.42,1],grandpa:['hm_omega',.9,.9],giant:['hm_omega',.78,.94],tiny:['hf_alpha',1.5,1.02],whisper:['hf_alpha',1,.95,'soft'],robot:['hm_omega',1,.96,'robot']};
-const MOOD={happy:[1.04,1.03,1],excited:[1.1,1.05,1.15],sad:[.88,.97,.85],scared:[1.12,1.05,.95],angry:[1.06,.97,1.2],slow:[.82,1,1],fast:[1.2,1,1],loud:[1,1,1.35],soft:[.95,1,.65]};
+const EN={female:['af_heart',1,1],'female 2':['af_bella',1,1],'british lady':['bf_emma',1,1],male:['am_michael',1,1],'young man':['am_puck',1,1],kid:['af_river',1.24,1],'kid boy':['am_puck',1.42,1],grandpa:['bm_george',.92,.9],giant:['am_fenrir',.84,.92],tiny:['af_bella',1.5,1.02],whisper:['af_nicole',1,1.06],robot:['am_michael',1,.96,'robot']};
+const HI={female:['hf_alpha',1,1],'female 2':['hf_beta',1,1],'british lady':['hf_beta',1,1],male:['hm_omega',1,1],'young man':['hm_psi',1,1],kid:['hf_beta',1.24,1],'kid boy':['hm_psi',1.42,1],grandpa:['hm_omega',.9,.9],giant:['hm_omega',.84,.92],tiny:['hf_alpha',1.5,1.02],whisper:['hf_alpha',1,.95,'soft'],robot:['hm_omega',1,.96,'robot']};
+const MOOD={happy:[1.04,1.03,1],excited:[1.1,1.05,1.15],sad:[.88,.97,.85],scared:[1.12,1.05,.95],angry:[1.06,.97,1.2],slow:[.82,1,1],fast:[1.2,1,1],loud:[1,1,1.35],bold:[.95,.95,1.3,1],calm:[.9,.99,.9],soft:[.95,1,.65]};
 
 // ---------- phonemes ----------
 async function esp(chunks,lang){
@@ -27,16 +29,17 @@ const E2M=[['t‍ʃ','ʧ'],['d‍ʒ','ʤ'],['a‍ɪ','I'],['a‍ʊ','W'],['e‍�
 function mapEN(p,gb){for(const[a,b]of E2M)p=p.split(a).join(b);p=p.replace(/\u200d/g,'').replace(/ʔˌ?n\u0329/g,'tᵊn').replace(/ʔ/g,'t').replace(/e(?!ə)/g,'A').replace(/ʲ/g,'').replace(/ɚ/g,'əɹ').replace(/r/g,'ɹ').replace(/[xç]/g,'k').replace(/ɐ/g,'ə').replace(/ɬ/g,'l').replace(/[\u0303\u0329]/g,'');
   if(gb)return p.replace(/eə/g,'ɛː').replace(/iə/g,'ɪə');
   return p.replace(/ɜːɹ|ɜː/g,'ɜɹ').replace(/ɪə/g,'iə').replace(/ː/g,'').replace(/o(?!ʊ)/g,'ɔ').replace(/ɾ/g,'T')}
-function mapHI(p){return p.normalize('NFD').replace(/a\u200dɪ/g,'I').replace(/a\u200dʊ/g,'W').replace(/d\u200dʒ/g,'ʤ').replace(/t\u200dʃ/g,'ʧ').replace(/\u200d/g,'')}
+function mapHI(p){return p.normalize('NFD').replace(/(^|\s)([ˈˌ]?)i(?=\s|$)/g,'$1$2iː').replace(/a\u200dɪ/g,'I').replace(/a\u200dʊ/g,'W').replace(/d\u200dʒ/g,'ʤ').replace(/t\u200dʃ/g,'ʧ').replace(/\u200d/g,'')}
 const SHOUT_OK=/^(USA|UK|TV|PC|AI|CEO|API|URL|PDF|CSV|GST|OTP|ATM|SMS|DIY|FAQ|HR|IT|ID|UPI|USB|GPS|LED|DVD|CD|DJ|VIP|ABC)$/;
 async function phonemes(text,gb){
   const hi=/[\u0900-\u097f]/.test(text);
   let t=text.replace(/[’‘]/g,"'").replace(/[“”"«»*_]/g,'').replace(/।|\|/g,'.').replace(/\.{2,}|…/g,'…').replace(/\s[-–—]+\s/g,' — ').replace(/(\d),(?=\d{2,3})/g,'$1').replace(/\s+/g,' ').trim();
+  if(hi)t=loan(t);
   if(!hi)t=t.replace(/\b[A-Z]{2,}\b/g,w=>SHOUT_OK.test(w)?w.split('').join(' '):w.toLowerCase());
   const parts=t.split(/((?:[;:,!?—…]|\.(?!\d))+)/),txt=[],idx=[];
   parts.forEach((p,i)=>{if(i%2==0&&/[\p{L}\p{N}]/u.test(p)){idx.push(i);txt.push(p.trim())}});
   const r=await esp(txt,hi?'hi':gb?'en-gb':'en-us');let out='';
-  parts.forEach((p,i)=>{if(i%2)out+=p[0]+' ';else{const k=idx.indexOf(i);if(k>=0)out+=r[k].replace(/\([a-z-]+\)/g,'')}});
+  parts.forEach((p,i)=>{if(i%2)out+=p[0]+' ';else{const k=idx.indexOf(i);if(k>=0)out+=r[k].replace(/\([\u200da-z-]+\)/g,'')}});
   out=hi?mapHI(out):mapEN(out,gb);return[...out.replace(/\s+/g,' ').replace(/ ([,.!?;:…])/g,'$1').trim()].filter(c=>c in VOCAB).join('')}
 
 // ---------- model ----------
@@ -58,24 +61,24 @@ async function infer(ph,v,speed){const ids=[0,...[...ph].slice(0,508).map(c=>VOC
   const f={};for(const n of session.inputNames)f[n]=n=='style'?new ort.Tensor('float32',st.slice(k,k+256),[1,256]):n=='speed'?new ort.Tensor('float32',[speed],[1]):new ort.Tensor('int64',BigInt64Array.from(ids.map(BigInt)),[1,ids.length]);
   const o=await session.run(f);return(o.waveform||o[session.outputNames[0]]).data}
 function resample(x,ratio){const n=Math.floor(x.length*ratio),y=new Float32Array(n);for(let i=0;i<n;i++){const p=i/ratio,j=Math.floor(p),f=p-j,a=x[j-1]||0,b=x[j]||0,c=x[j+1]||0,d=x[j+2]||0;y[i]=b+.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)))}return y}
-function trim(x){let a=0,b=x.length-1;while(a<b&&Math.abs(x[a])<.01)a++;while(b>a&&Math.abs(x[b])<.006)b--;return x.slice(Math.max(0,a-500),Math.min(x.length,b+1800))}
+function trim(x){let a=0,b=x.length-1;while(a<b&&Math.abs(x[a])<.006)a++;while(b>a&&Math.abs(x[b])<.006)b--;return x.slice(Math.max(0,a-1600),Math.min(x.length,b+1800))}
 // make one spoken line; mult = extra speed used to fit its time slot
 async function speak(text,dir,mult=1){
-  const hi=/[\u0900-\u097f]/.test(text),d=dir.toLowerCase(),T=hi?HI:EN,name=pickVoice(d),V=T[name];let rate=V[1],sp=V[2]*mult,g=1;
-  for(const m in MOOD)if(new RegExp('\\b'+m+'\\b').test(d)){sp*=MOOD[m][0];rate*=MOOD[m][1];g*=MOOD[m][2]}
-  const key=[text,name,rate.toFixed(3),sp.toFixed(3),g].join('|');if(cache.has(key))return cache.get(key);
+  const hi=/[\u0900-\u097f]/.test(text),d=dir.toLowerCase(),T=hi?HI:EN,name=pickVoice(d),V=T[name];let rate=V[1],sp=V[2]*mult,g=1,drive=0;
+  for(const m in MOOD)if(new RegExp('\\b'+m+'\\b').test(d)){sp*=MOOD[m][0];rate*=MOOD[m][1];g*=MOOD[m][2];drive=drive||MOOD[m][3]||0}
+  const key=[text,name,rate.toFixed(3),sp.toFixed(3),g,drive].join('|');if(cache.has(key))return cache.get(key);
   await load();const ph=await phonemes(text,V[0][0]=='b');if(!ph)throw Error('This line has no words to speak: "'+text+'"');
   // long text is spoken in pieces, cut at sentence ends
-  const pcs=[];let cur='';for(const s of ph.match(/[^.!?…;,]+[.!?…;,]*\s*/g)||[ph]){if((cur+s).length>380&&cur){pcs.push(cur);cur=''}cur+=s}pcs.push(cur);
+  const pcs=[];let cur='';for(const s of ph.split(/(?<=[.!?…;,]\s)/)){if((cur+s).length>380&&cur){pcs.push(cur);cur=''}cur+=s}pcs.push(cur);
   let all=[];for(const p of pcs){const w=await infer(p.trim(),V[0],Math.min(2,Math.max(.5,sp/rate)));all.push(trim(resample(w,2/rate)))}
   let x=new Float32Array(all.reduce((a,b)=>a+b.length,0)),o=0;for(const a of all){x.set(a,o);o+=a.length}
   if(V[3]=='robot')for(let i=0;i<x.length;i++)x[i]=x[i]*.45+x[i]*Math.sign(Math.sin(2*Math.PI*70*i/SR))*.55;
   if(V[3]=='soft')g*=.6;
+  if(drive){let lp=0;const a=1-Math.exp(-2*Math.PI*220/SR);let pk=1e-6;for(const q of x)pk=Math.max(pk,Math.abs(q));for(let i=0;i<x.length;i++){const q=x[i]/pk;lp+=(q-lp)*a;x[i]=Math.tanh((q+lp*.9)*1.8)}}
   let e=0,c=0;for(let i=0;i<x.length;i++)if(Math.abs(x[i])>.01){e+=x[i]*x[i];c++}const k=.12*g/(Math.sqrt(e/(c||1))+1e-6);for(let i=0;i<x.length;i++)x[i]*=k;
   const f=240;for(let i=0;i<f&&i<x.length;i++){x[i]*=i/f;x[x.length-1-i]*=i/f}
   cache.set(key,x);if(cache.size>160)cache.delete(cache.keys().next().value);return x}
-const ALIAS=[[/grand ?(pa|father)|old man|dada|nana/,'grandpa'],[/giant|monster|deep|elephant|bear/,'giant'],[/tiny|chipmunk|mouse|squeaky|bird/,'tiny'],[/whisper/,'whisper'],[/robot/,'robot'],[/(kid|child|baby).*boy|boy/,'kid boy'],[/kid|child|baby|girl|monkey/,'kid'],[/british/,'british lady'],[/young|teen/,'young man'],[/(female|woman|lady|mother|mom|grandma).*2/,'female 2'],[/female|woman|lady|mother|mom|mummy|grandma|aunty|teacher|narrator/,'female'],[/male|man|father|dad|papa|uncle/,'male']];
-function pickVoice(d){for(const[r,n]of ALIAS)if(r.test(d))return n;return'female'}
+const pickVoice=d=>baseVoice(d)||'female';
 
 // ---------- sound effects ----------
 const noise=n=>{const x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;return x};
@@ -104,6 +107,8 @@ const MU={
  tech:{bpm:104,ch:[[45,1],[41,0],[48,0],[43,0]],sc:[0,2,4,7,9],key:72,style:'pulse',lead:'pluck',dens:.38},
  lullaby:{bpm:72,ch:[[48,0],[53,0],[48,0],[55,0]],sc:[0,2,4,7,9],key:72,style:'arp',lead:'bell',dens:.35},
  suspense:{bpm:92,ch:[[45,1],[46,0],[45,1],[44,0]],sc:[0,3,5,7,10],key:69,style:'tip',lead:'pluck',dens:.35},
+ sad:{bpm:66,ch:[[45,1],[41,0],[48,0],[40,1]],sc:[0,3,5,7,10],key:69,style:'pad',lead:'bell',dens:.26},
+ epic:{bpm:96,ch:[[45,1],[41,0],[48,0],[43,0]],sc:[0,3,5,7,10],key:69,style:'epic',lead:'pluck',dens:.3},
  adventure:{bpm:128,ch:[[45,1],[53,0],[48,0],[55,0]],sc:[0,2,4,7,9],key:72,style:'drive',lead:'pluck',dens:.45}};
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const NC=new Map();
@@ -130,14 +135,15 @@ function music(sec,mood,seed){
     if(M.style=='arp'){put(t,note(r,q*3,'bass'),.32);for(let k=0;k<8;k++)put(t+k*q/2,note(c[[0,1,2,1,2,1,0,1][k]]+12,1.2,'bell'),.09,k%2?.35:-.35)}
     if(M.style=='tip')for(let k=0;k<4;k++){put(t+k*q,note(r+(k%2?7:0),q*.6,'bass'),.45);put(t+(k+.5)*q,note(c[k%3],.3,'pluck'),.12,.3)}
     if(M.style=='drive'){for(let k=0;k<8;k++)put(t+k*q/2,note(r+(k%4==3?7:0),q*.6,'bass'),.32);for(const b of[0,1,2,3])put(t+b*q,kick,.38);for(const m of c)put(t,note(m,4*q,'pad'),.07)}
-    if(M.style!='pad'&&M.style!='arp')for(let k=0;k<8;k++)put(t+k*q/2,hat,k%2?.09:.045,.15);
+    if(M.style=='epic'){for(let k=0;k<8;k++)put(t+k*q/2,note(r,q*.7,'bass'),k%2?.24:.36);for(const b of[0,1.5,2,3.5])put(t+b*q,kick,.62);for(const m of[...c,c[0]-12])put(t,note(m,4*q,'pad'),.1,(m%3-1)*.4)}
+    if(!['pad','arp','epic'].includes(M.style))for(let k=0;k<8;k++)put(t+k*q/2,hat,k%2?.09:.045,.15);
     for(const[k,p]of(bar%4<2?A:B))if((k<8)==(bar%2==0))put(t+(k%8)*q/2,note(pit(p),.9,M.lead),.17,-.1)}
   let pk=1e-6;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(Lc[i]),Math.abs(Rc[i]));
   for(let i=0;i<n;i++){const e=Math.min(1,i/(.25*SR),(n-i)/(1.3*SR))/pk;Lc[i]*=e;Rc[i]*=e}return[Lc,Rc]}
 
 // ---------- build the full track ----------
 async function build(job){
-  const L=job.lines,talk=L.filter(l=>l.kind=='voice');let end=0,done=0;const clips=[];
+  const L=job.lines,kbps=job.kbps||128,talk=L.filter(l=>l.kind=='voice');let end=0,done=0;const clips=[];
   if(talk.length)await load();
   for(let i=0;i<L.length;i++){const l=L[i];if(l.kind!='voice')continue;post('status',{text:`Creating line ${++done} of ${talk.length}…`,p:(done-1)/talk.length});
     const st=l.start==null?end+.18:l.start,next=L.slice(i+1).find(x=>x.kind=='voice'&&x.start!=null),lim=l.end!=null?l.end:(l.start!=null&&next?next.start:null);
@@ -161,7 +167,9 @@ async function build(job){
   const vo=v.slice();finish(L1,R1,.21);if(talk.length)finish(vo,vo,.21);const g=job.mood=='none'?0:1;if(g)finish(ml,mr,.12);
   const peaks=[];const N=900,bs=n/N;for(let k=0;k<N;k++){let p=0;for(let i=Math.floor(k*bs);i<(k+1)*bs;i+=3)p=Math.max(p,Math.abs(vo[i]||0));peaks.push(p)}
   const mix=wav(L1,R1),voice=wav(vo,vo),bgm=g?wav(ml,mr):null;
-  post('done',{sec,mix,voice,bgm,peaks,clips:clips.map(c=>({i:L[c.i].id,at:c.at,end:c.at+c.x.length/SR,name:c.name}))},[mix,voice,...(bgm?[bgm]:[])])}
+  post('status',{text:'Saving the audio…',p:.99});const m3={mix:mp3(L1,R1,kbps),voice:mp3(vo,null,96),bgm:g?mp3(ml,mr,112):null};
+  post('done',{sec,mix,voice,bgm,m3,peaks:peaks.map(p=>Math.round(p*100)/100),clips:clips.map(c=>({i:L[c.i].id,at:c.at,end:c.at+c.x.length/SR,name:c.name,text:L[c.i].text}))},[mix,voice,...(bgm?[bgm]:[]),...Object.values(m3).filter(Boolean)])}
+function mp3(a,b,k){const e=new Mp3Encoder(b?2:1,SR,k),B=1152*20,f=x=>{const o=new Int16Array(x.length);for(let i=0;i<x.length;i++)o[i]=Math.max(-1,Math.min(1,x[i]))*32767;return o},o=[];let n=0;const add=c=>{if(c.length){o.push(new Uint8Array(c));n+=c.length}};for(let i=0;i<a.length;i+=B)add(b?e.encodeBuffer(f(a.subarray(i,i+B)),f(b.subarray(i,i+B))):e.encodeBuffer(f(a.subarray(i,i+B))));add(e.flush());const r=new Uint8Array(n);let p=0;for(const c of o){r.set(c,p);p+=c.length}return r.buffer}
 function wav(a,b){const n=a.length,buf=new ArrayBuffer(44+n*4),d=new DataView(buf),s=(o,t)=>{for(let i=0;i<t.length;i++)d.setUint8(o+i,t.charCodeAt(i))};s(0,'RIFF');d.setUint32(4,36+n*4,true);s(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,2,true);d.setUint32(24,SR,true);d.setUint32(28,SR*4,true);d.setUint16(32,4,true);d.setUint16(34,16,true);s(36,'data');d.setUint32(40,n*4,true);const o=new Int16Array(buf,44);for(let i=0;i<n;i++){o[2*i]=Math.max(-1,Math.min(1,a[i]))*32767;o[2*i+1]=Math.max(-1,Math.min(1,b[i]))*32767}return buf}
 
 self.onmessage=async({data:m})=>{try{

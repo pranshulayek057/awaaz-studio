@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Awaaz Studio</title>
+<meta name="description" content="Paste a script and get a voice track with original music.">
+<meta name="theme-color" content="#10312b">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:Baloo;src:url(baloo.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--ink:#10312b;--mut:#4c6861;--bg:#e3eeea;--card:#fff;--line:#c5d6d0;--hot:#d9400f;--hotd:#b83409;--teal:#0d7263;--on:#fff;--tint:#eff6f3;--head:#10312b;--headt:#fff;--headm:#b9d6cd;--tl:#10312b;--warn:#a03409;--sel:#fff;color-scheme:light}
+[data-theme=midnight]{--ink:#e8ecfa;--mut:#a3adca;--bg:#0f1424;--card:#1a2138;--line:#323c5c;--hot:#ff8a4c;--hotd:#ff9e69;--teal:#8fb6ff;--on:#0f1424;--tint:#131a2e;--head:#161d34;--headt:#fff;--headm:#a3adca;--tl:#0a0e1b;--warn:#ffb08a;--sel:#222b47;color-scheme:dark}
+[data-theme=candy]{--ink:#43183f;--mut:#7c4d76;--bg:#fde6f0;--card:#fff;--line:#f0c3d8;--hot:#c81e6e;--hotd:#a51558;--teal:#7a2ea0;--tint:#fff4f9;--head:#7a2ea0;--headm:#ecd2f8;--tl:#3a1240;--warn:#a3163f}
+[data-theme=sunrise]{--ink:#40210c;--mut:#7a5638;--bg:#ffe9cc;--card:#fffdf9;--line:#efcfa6;--hot:#c23a12;--hotd:#9f2d0b;--teal:#8f4a00;--tint:#fff5e6;--head:#c23a12;--headm:#ffe0cf;--tl:#3b1a0a;--warn:#a32b06}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif}
+h1,h2,.go,.vb{font-family:Baloo,system-ui,"Noto Sans Devanagari",sans-serif;font-weight:700}
+h1,h2{line-height:1.15;margin:0}
+header{background:var(--head);color:var(--headt)}
+header>div,main,footer{max-width:1160px;margin:auto;padding-left:20px;padding-right:20px}
+header>div{display:flex;align-items:center;gap:16px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
+header h1{font-size:30px}header p{margin:0;color:var(--headm)}
+#wv{display:flex;align-items:center;gap:4px;height:48px}#wv i{width:6px;border-radius:3px}
+.busy #wv i{animation:b .7s ease-in-out infinite alternate}@keyframes b{to{transform:scaleY(.35)}}
+#tools{margin-left:auto;display:flex;gap:10px;align-items:center}
+#themes{display:flex;gap:2px}#themes button{width:40px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+#themes i{width:26px;height:26px;border-radius:50%;border:3px solid #fff8;display:block}#themes [aria-pressed=true] i{border-color:#fff;outline:2px solid #fff;outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;padding-top:18px;padding-bottom:18px;align-items:start}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.full{grid-column:1/-1}h2{font-size:21px;margin-bottom:10px}
+textarea{display:block;width:100%;min-height:380px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:14px;font:15px/1.65 ui-monospace,Consolas,Menlo,"Noto Sans Devanagari",monospace;color:var(--ink);background:var(--tint)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--sel);border-radius:10px;padding:9px 14px;min-height:44px}
+button:hover:not(:disabled){border-color:var(--teal)}button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.go{background:var(--hot);border-color:var(--hot);color:var(--on);font-size:19px;padding:10px 26px}.go:hover:not(:disabled){background:var(--hotd);border-color:var(--hotd)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--on)}
+#vs{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px}
+.vb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 6px;font-size:15px;line-height:1.2}.vb svg{width:54px;height:54px;display:block}
+label.r{display:grid;grid-template-columns:120px 1fr 44px;gap:10px;align-items:center;margin-top:12px}input[type=range]{width:100%;accent-color:var(--teal);min-height:32px}
+.mut{color:var(--mut);font-size:14px}.sp{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 10px}.sp h2{margin:0}
+#stat{margin-top:14px;display:none}#stat.on{display:block}#bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}#bar i{display:block;height:100%;width:0;background:var(--hot);transition:width .3s}
+#err{display:none;margin-top:12px;border:2px solid var(--warn);border-radius:10px;padding:10px 12px;color:var(--warn)}#err.on{display:block}
+#res{display:none}#res.on{display:block}
+#tl{display:block;width:100%;height:190px;border-radius:10px;background:var(--tl);cursor:pointer;touch-action:manipulation}
+audio{width:100%;margin-top:12px;display:block}
+ol{list-style:none;margin:6px 0 0;padding:0}li{display:grid;grid-template-columns:118px 170px 1fr;gap:12px;padding:8px 4px;border-top:1px solid var(--line);align-items:center}li:first-child{border-top:0}
+li .t{font-variant-numeric:tabular-nums;color:var(--mut);background:none;border:0;padding:0;text-align:left}li .t:disabled{opacity:1}li .t:not(:disabled){color:var(--teal)}li .t:not(:disabled):hover{text-decoration:underline}
+li select{width:100%;border:1px solid var(--line);border-left:8px solid var(--c,var(--line));border-radius:8px;padding:6px;min-height:42px;background:var(--sel)}
+li .w{display:block;color:var(--warn);font-size:14px}li .x{overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--tint);border-radius:6px;padding:4px 10px;font-size:14px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:32px}
+code{background:var(--tint);padding:1px 5px;border-radius:5px}
+footer{padding-top:4px;padding-bottom:40px;color:var(--mut);font-size:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:10px;display:none;width:max-content;max-width:92vw;z-index:9}#toast.on{display:block}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);gap:12px}main,header>div,footer{padding-left:12px;padding-right:12px}section{padding:14px}#res{order:1}#sm{order:2}#sl{order:3}#sc .go,#res .go{width:100%}li{grid-template-columns:1fr 1.2fr}li .x{grid-column:1/-1}textarea{min-height:270px}label.r{grid-template-columns:112px 1fr 36px}header h1{font-size:25px}header p{font-size:15px}#wv{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div><div id="wv" aria-hidden="true"></div><div><h1>Awaaz Studio</h1><p>Paste a script. Get a voice track with original music.</p></div>
+<div id="tools"><button id="inst" hidden>Install app</button><div id="themes" role="group" aria-label="Theme"></div></div></div></header>
+<main>
+<section id="sc"><h2><label for="src">Script</label></h2>
+<textarea id="src" spellcheck="false" placeholder="0-5 | female, happy | Words to speak"></textarea>
+<div class="row"><button class="go" id="go">Create audio</button><button id="stop" hidden>Cancel</button><button id="paste">Paste script</button><button id="ex1">English example</button><button id="ex2">Hindi example</button><button id="clr">Clear</button></div>
+<div id="stat" role="status"><span id="st"></span><div id="bar"><i></i></div></div><div id="err" role="alert"></div>
+<details><summary>How to write a script</summary>
+<p>Write one line for each voice: <code>time | voice | words</code></p>
+<p><code>0-5 | female, happy | Golu loved hide and seek.</code><br><code>5-8 | kid | Nobody can see me!</code><br><code>8 | sfx | sneeze</code></p>
+<p class="mut">The time is in seconds. You may leave it empty, and the lines will follow each other. Add a mood after the voice: happy, excited, sad, scared, angry, slow, fast, loud or soft. Write Hindi in Devanagari (नमस्ते) for correct pronunciation.</p>
+<button id="cp">Copy instructions for Claude</button></details>
+</section>
+<section id="sm"><h2>Music</h2><div class="chips" id="moods"></div>
+<label class="r"><span>Music volume</span><input type="range" id="mv" min="0" max="100" value="45"><output id="mvo">45</output></label>
+<label class="r"><span>Effect volume</span><input type="range" id="fv" min="0" max="150" value="100"><output id="fvo">100</output></label>
+<div class="row"><button id="tune">New tune</button><span class="mut">Tune number <b id="seed"></b></span></div>
+<div class="sp"><h2>Voices</h2><div class="chips" role="group" aria-label="Sample language"><button id="lE" aria-pressed="true">English</button><button id="lH" aria-pressed="false">हिन्दी</button></div></div>
+<div id="vs"></div>
+<details><summary>Sound effects</summary><div class="chips" id="fx" style="margin-top:8px"></div></details>
+</section>
+<section class="full" id="res"><h2 id="rt">Your audio</h2><canvas id="tl" role="img" aria-label="Timeline of the audio. Select a point to play from there."></canvas><audio id="au" controls></audio>
+<div class="row"><button class="go" id="d1">Download full mix</button><button id="sh" hidden>Share</button><button id="d2">Voice only</button><button id="d3">Music only</button><button id="d4">Captions (.srt)</button><button id="d5">Record (.txt)</button></div>
+<p class="mut" id="stale" hidden>You made changes. Select “Create audio” to update. Unchanged lines are ready in a moment.</p>
+<p class="mut">Keep the record file. It shows the date, the script and the licences if anyone questions the audio.</p></section>
+<section class="full" id="sl"><h2>Lines</h2><div class="mut" id="none">Your script lines will appear here.</div><ol id="ls"></ol></section>
+</main>
+<footer>Awaaz Studio v<span id="ver"></span> · © Pranshu Layek. All rights reserved. · Voices: Kokoro (Apache 2.0). Music and effects are generated by this app.</footer>
+<div id="toast" role="status"></div>
+<script>
+const VERSION='1.0.0',NEWS='First version';
+const $=id=>document.getElementById(id),LS={get(k,d){try{return localStorage.getItem('awaaz.'+k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem('awaaz.'+k,v)}catch(e){}}};
+const COL={female:'#ff9d78','female 2':'#ffc56b','british lady':'#f7a8c4',male:'#6fd0ff','young man':'#8fb6ff',kid:'#ffe066','kid boy':'#c8ec6a',grandpa:'#d9b999',giant:'#b7a2ff',tiny:'#ff9fe0',whisper:'#cfdcd8',robot:'#8ff0dc'};
+const THEMES={forest:['#10312b','Forest'],midnight:['#161d34','Midnight'],candy:['#7a2ea0','Candy'],sunrise:['#c23a12','Sunrise']};
+function theme(t){if(!THEMES[t])t='forest';document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=THEMES[t][0];for(const b of $('themes').children)b.setAttribute('aria-pressed',b.dataset.t==t);if(window.info0)draw()}
+for(const t in THEMES){const b=document.createElement('button');b.dataset.t=t;b.title=THEMES[t][1]+' theme';b.setAttribute('aria-label',b.title);const i=document.createElement('i');i.style.background=t=='midnight'?'#4a5fa8':t=='forest'?'#2c9c84':t=='candy'?'#ff6fae':'#ffb04a';b.append(i);b.onclick=()=>{theme(t);LS.set('theme',t)};$('themes').append(b)}
+theme(LS.get('theme',matchMedia('(prefers-color-scheme:dark)').matches?'midnight':'forest'));
+[18,34,46,28,40,22,12].forEach((h,i)=>{const e=document.createElement('i');e.style.cssText=`height:${h}px;background:${Object.values(COL)[i*2%12]};animation-delay:${-i*.13}s`;$('wv').append(e)});
+// small drawn faces, one for each voice
+function face(v){const c=COL[v],k='#2b2145',S=`stroke="${k}" stroke-width="3" stroke-linecap="round" fill="none"`;let r=22,b='',f='';
+ if(v=='tiny')r=15;if(v=='giant')r=27;if(v.startsWith('kid'))r=20;
+ if(v=='female')b=`<path d="M8 50Q4 6 32 6T56 50Z" fill="#7a3b1e"/>`;if(v=='female 2')b=`<circle cx="32" cy="8" r="8" fill="#3b2a5c"/><circle cx="32" cy="30" r="25" fill="#3b2a5c"/>`;
+ if(v=='british lady')f=`<ellipse cx="32" cy="16" rx="28" ry="5" fill="#7a2ea0"/><path d="M18 15Q18 1 32 1T46 15Z" fill="#9c4cc4"/>`;
+ if(v=='male')f=`<path d="M10 27Q10 7 32 8T54 27Q44 17 32 19T10 27Z" fill="#4b2c17"/>`;if(v=='young man')f=`<path d="M9 26L14 8L22 14L30 4L36 13L46 7L55 26Q32 12 9 26Z" fill="#23356b"/>`;
+ if(v=='kid')b=`<circle cx="9" cy="24" r="8" fill="#b3541e"/><circle cx="55" cy="24" r="8" fill="#b3541e"/>`,f=`<path d="M13 26Q18 11 32 11T51 26Q42 18 32 20T13 26Z" fill="#b3541e"/>`;
+ if(v=='kid boy')f=`<path d="M12 25Q14 9 32 9T52 25Z" fill="#d9400f"/><path d="M44 24H62" stroke="#d9400f" stroke-width="6" stroke-linecap="round"/>`;
+ if(v=='grandpa')f=`<path d="M13 42Q32 72 51 42Q42 46 32 43T13 42Z" fill="#fff" stroke="#c9b9a5"/><circle cx="23" cy="31" r="7" ${S}/><circle cx="41" cy="31" r="7" ${S}/>`;
+ if(v=='giant')b=`<path d="M10 14L14 0L24 10ZM54 14L50 0L40 10Z" fill="#7a5fd0"/>`;if(v=='tiny')b=`<circle cx="20" cy="20" r="8" fill="${c}"/><circle cx="44" cy="20" r="8" fill="${c}"/>`;
+ if(v=='robot')return`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 14V5" ${S}/><circle cx="32" cy="5" r="4" fill="#d9400f"/><rect x="10" y="14" width="44" height="40" rx="8" fill="${c}"/><circle cx="23" cy="31" r="5" fill="${k}"/><circle cx="41" cy="31" r="5" fill="${k}"/><path d="M22 44H42M27 41V47M32 41V47M37 41V47" ${S}/></svg>`;
+ const m=v=='whisper'?`<circle cx="32" cy="43" r="3" fill="${k}"/><path d="M36 56V40" stroke="#ffcf9f" stroke-width="7" stroke-linecap="round"/>`:v=='grandpa'?'<path d="M27 48Q32 52 37 48" '+S+'/>':`<path d="M25 ${v=='giant'?42:40}Q32 ${v=='giant'?52:48} 39 ${v=='giant'?42:40}" ${S}/>`,ex=v=='tiny'?6:9;
+ return`<svg viewBox="0 0 64 64" aria-hidden="true">${b}<circle cx="32" cy="33" r="${r}" fill="${c}"/>${v=='whisper'?`<path d="M${32-ex-4} 31q4 -4 8 0M${32+ex-4} 31q4 -4 8 0" ${S}/>`:`<circle cx="${32-ex}" cy="31" r="3" fill="${k}"/><circle cx="${32+ex}" cy="31" r="3" fill="${k}"/>`}${m}${f}</svg>`}
+let toastT;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),4200)};
+$('ver').textContent=VERSION;
+// service worker: offline use, faster engine, automatic updates
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(r=>r.update().catch(()=>{})).catch(()=>{});
+ if(!crossOriginIsolated&&!sessionStorage.getItem('awaaz.r'))navigator.serviceWorker.ready.then(()=>{setTimeout(()=>{if(!busy){sessionStorage.setItem('awaaz.r','1');location.reload()}},300)})}
+const EX1=`title: golu-hide-and-seek
+music: funny
+0-5 | female | Golu the elephant loved hide and seek. But he had one BIG problem.
+5-9 | female | He was, well, very big! So he hid behind a tiny flower.
+9-11 | giant | Nobody can see me!
+11-13.5 | female | He whispered. Everybody could see him.
+13.5 | sfx | sneeze
+15-17 | kid, excited | Found you! Found you!
+17-21 | giant, happy | Okay, okay! Next time, I will hide behind the moon!
+21 | sfx | boing`;
+const EX2=`title: excel-flash-fill
+music: tech
+0-5 | male, excited | एक्सेल में पाँच सौ नाम हैं, और आप एक-एक करके टाइप कर रहे हैं?
+5-6.5 | male, loud | रुक जाइए!
+6.5-12 | male | एक कॉलम में पूरा नाम है, राहुल शर्मा। आपको सिर्फ़ पहला नाम चाहिए।
+12-17 | male | बगल वाले खाली कॉलम में पहला नाम लिखिए, और एंटर दबाइए।
+17-21 | male, slow | अब नीचे वाले सेल में कंट्रोल और ई दबाइए।
+21 | sfx | sparkle
+21.5-25 | male, happy | और देखिए, पूरी लिस्ट अपने आप भर गई!`;
+const HELP=`Write my script in this exact format for my Awaaz Studio tool, inside one code block:
+title: short-file-name
+music: funny | happy | calm | tech | lullaby | suspense | adventure | none  (choose one)
+START-END | voice, mood | words to speak
+TIME | sfx | effect name
+Rules: time is in seconds. Voices: female, female 2, british lady, male, young man, kid, kid boy, grandpa, giant, tiny, whisper, robot. Moods (optional): happy, excited, sad, scared, angry, slow, fast, loud, soft. Effects: pop, boing, whoosh, sneeze, ding, sparkle, click, thud, drum, slide up, slide down, wrong. Write Hindi in Devanagari. Keep about 2.3 words for each second. Put only one voice on each line. The story and words must be original.`;
+let mood=LS.get('mood','funny'),seed=+LS.get('seed',0)||1+Math.floor(Math.random()*9998),busy=false,lines=[],over={},title='audio',info=null,files={},hiS=false,W=null,voices=[];
+const setSeed=s=>{seed=s;$('seed').textContent=s;LS.set('seed',s)};setSeed(seed);
+$('src').value=LS.get('src',EX1);$('mv').value=LS.get('mv',45);$('fv').value=LS.get('fv',100);
+const vol=()=>{$('mvo').textContent=$('mv').value;$('fvo').textContent=$('fv').value;LS.set('mv',$('mv').value);LS.set('fv',$('fv').value)};vol();$('mv').oninput=$('fv').oninput=()=>{vol();stale()};
+// ---------- reading the script ----------
+const VW=/^(sfx|effect|sound|(the )?(fe)?male|wom[ae]n|m[ae]n|kid|child|baby|boy|girl|lady|narrator|mother|mom|father|dad|grand|old|young|teen|giant|monster|deep|elephant|bear|tiny|chipmunk|mouse|monkey|bird|squeaky|whisper|robot|british|teacher|uncle|aunty|dada|nana)/i;
+const MW=/^(happy|excited|sad|scared|angry|slow|fast|loud|soft)\b/i;
+const sec=s=>{const p=s.split(':');return p.length>1?+p[0]*60+ +p[1]:+s};
+function parse(src){let ttl='audio',mus=null;const out=[];
+ for(let raw of src.split(/\r?\n/)){let s=raw.replace(/[*`]/g,'').trim();if(!s||/^[\s|:\-–—=]+$/.test(s))continue;
+  let m=s.match(/^#*\s*(title|file|music|bgm)\s*[:=]\s*(.+)$/i);if(m){if(/title|file/i.test(m[1]))ttl=m[2].trim();else mus=m[2].trim().toLowerCase();continue}
+  if(/^(#|\/\/)/.test(s))continue;
+  s=s.replace(/^\|/,'').replace(/\|$/,'');let c=s.split(/\t|\|/).map(x=>x.trim()),a=null,b=null;
+  const tm=/^\[?\s*(\d+(?::\d{1,2})?(?:\.\d+)?)\s*(?:s|sec|seconds)?\s*(?:(?:-|–|—|to)\s*(\d+(?::\d{1,2})?(?:\.\d+)?)\s*(?:s|sec|seconds)?)?\s*\]?$/i;
+  let t=c[0].match(tm);if(t){a=sec(t[1]);b=t[2]?sec(t[2]):null;c.shift()}
+  else if(c.length==1&&(t=s.match(/^\[?(\d+(?::\d{1,2})?(?:\.\d+)?)\s*(?:-|–|—|to)\s*(\d+(?::\d{1,2})?(?:\.\d+)?)\]?\s*s?\s*[:.)]?\s+(.+)$/i))){a=sec(t[1]);b=sec(t[2]);c=[t[3]]}
+  else if(/^(time|samay)$/i.test(c[0]))continue;else if(c[0]==='')c.shift();
+  if(!c.length)continue;let d='female',x;
+  if(c.length>1&&(VW.test(c[0])||MW.test(c[0])||c[0].split(/\s+/).length<4)){d=c[0]||'female';x=c[1]}else{x=c[0];const q=x.match(/^([A-Za-z][A-Za-z0-9 ,]{1,30})\s*:\s*(.+)$/);if(q&&VW.test(q[1])){d=q[1];x=q[2]}}
+  x=(x||'').trim();if(b!=null&&b<=a)b=null;if(!x)continue;
+  const fx=/^(sfx|effect|sound)/i.test(d);if(!fx){const p=x.match(/^\(([^)]*)\)\s*(.+)$/);if(p){d+=', '+p[1];x=p[2]}x=x.replace(/\((?:[^)]*)\)/g,'').trim();if(!/[\p{L}\p{N}]/u.test(x))continue}
+  out.push({id:out.length,kind:fx?'sfx':'voice',start:a,end:b,dir:d,text:x})}
+ return{ttl:ttl.replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').trim()||'audio',mus,out}}
+const ROMAN=/\b(hai|hain|kya|aap|aapko|mein|nahi|kaise|karo|karke|kijiye|dabaiye|likhiye|sirf|aur|yeh|woh|apne|kar|raha|rahe|wala|wale)\b/gi;
+function base(d){d=d.toLowerCase();const A=[[/grand ?(pa|father)|old man|dada|nana/,'grandpa'],[/giant|monster|deep|elephant|bear/,'giant'],[/tiny|chipmunk|mouse|squeaky|bird/,'tiny'],[/whisper/,'whisper'],[/robot/,'robot'],[/(kid|child|baby).*boy|boy/,'kid boy'],[/kid|child|baby|girl|monkey/,'kid'],[/british/,'british lady'],[/young|teen/,'young man'],[/(female|woman|lady|mother|mom|grandma).*2/,'female 2'],[/female|woman|lady|mother|mom|mummy|grandma|aunty|teacher|narrator/,'female'],[/male|man|father|dad|papa|uncle/,'male']];for(const[r,n]of A)if(r.test(d))return n;return'female'}
+const moodsOf=d=>(d.toLowerCase().match(/\b(happy|excited|sad|scared|angry|slow|fast|loud|soft)\b/g)||[]).join(', ');
+const ts=s=>s.toFixed(1)+' s';
+function read(){const p=parse($('src').value);title=p.ttl;lines=p.out;LS.set('src',$('src').value);
+ for(const l of lines){const o=over[l.id+'|'+l.text];l.dir0=l.dir;if(o)l.dir=o+(moodsOf(l.dir)?', '+moodsOf(l.dir):'')}
+ if(p.mus){const m=[...MOODS,'none'].find(m=>p.mus.includes(m));if(m&&p.mus!==read.last){pick(m)}}read.last=p.mus;show()}
+function show(){const o=$('ls');o.textContent='';$('none').style.display=lines.length?'none':'';
+ for(const l of lines){const li=document.createElement('li'),t=document.createElement('button');t.className='t';t.type='button';t.textContent=l.at!=null?l.at.toFixed(1)+' – '+ts(l.to):l.start!=null?l.start+(l.end!=null?' – '+l.end:'')+' s':'after previous';t.disabled=l.at==null;t.onclick=()=>play(l.at);li.append(t);
+  if(l.kind=='voice'){const s=document.createElement('select');s.setAttribute('aria-label','Voice for: '+l.text.slice(0,40));for(const v of voices){const e=new Option(v[0].toUpperCase()+v.slice(1),v);s.add(e)}s.value=base(l.dir);s.disabled=busy;s.style.setProperty('--c',COL[s.value]);s.onchange=()=>{over[l.id+'|'+l.text]=s.value;const m=moodsOf(l.dir);l.dir=s.value+(m?', '+m:'');s.style.setProperty('--c',COL[s.value]);stale()};li.append(s)}
+  else{const s=document.createElement('span');s.className='tag';s.textContent='Sound effect';s.style.justifySelf='start';li.append(s)}
+  const x=document.createElement('span');x.className='x';x.textContent=l.text;const w=[];const m=moodsOf(l.dir);if(m){const e=document.createElement('span');e.className='mut';e.textContent=' ('+m+')';x.append(e)}
+  if(l.kind=='voice'&&!/[\u0900-\u097f]/.test(l.text)&&(l.text.match(ROMAN)||[]).length>1)w.push('This looks like Hindi in English letters. Write it in Devanagari for correct pronunciation.');
+  if(l.kind=='sfx'&&SF.length&&!l.at&&!known(l.text))w.push('Unknown effect. Choose one from the Sound effects list.');
+  if(l.over)w.push('Too long for its time. Shorten the words or give it more time.');else if(l.late)w.push('Started late because the previous line was too long.');
+  for(const q of w){const e=document.createElement('span');e.className='w';e.textContent=q;x.append(e)}li.append(x);o.append(li)}}
+let SF=[],MOODS=['funny','happy','calm','tech','lullaby','suspense','adventure'];
+const known=s=>SF.some(n=>s.toLowerCase().includes(n))||/achoo|chheenk|bell|correct|magic|twinkle|spring|bounce|wind|fly|fall/i.test(s);
+function pick(m){mood=m;LS.set('mood',m);for(const b of $('moods').children)b.setAttribute('aria-pressed',b.dataset.m==m)}
+for(const m of[...MOODS,'none']){const b=document.createElement('button');b.dataset.m=m;b.textContent=m=='none'?'No music':m[0].toUpperCase()+m.slice(1);b.onclick=()=>{pick(m);stale()};$('moods').append(b)}pick(mood);
+// ---------- worker ----------
+let lock=null;const stale=()=>{if(info)$('stale').hidden=false};
+const setBusy=b=>{busy=b;document.body.classList.toggle('busy',b);$('go').hidden=b;$('stop').hidden=!b;if(b)navigator.wakeLock?.request('screen').then(l=>{if(busy)lock=l;else l.release()}).catch(()=>{});else{lock?.release().catch(()=>{});lock=null}for(const e of document.querySelectorAll('#go,#paste,#ex1,#ex2,#clr,#tune,#moods button,#mv,#fv,#vs button,#fx button,#ls select'))e.disabled=b;if(!b)$('stat').classList.remove('on')};
+const status=(t,p)=>{$('stat').classList.add('on');$('st').textContent=t;if(p!=null)$('bar').firstChild.style.width=Math.round(p*100)+'%'};
+const fail=t=>{setBusy(false);$('err').textContent=t;$('err').classList.add('on')};
+let sampA=null;const url=(k,b,t='audio/wav')=>{if(files[k])URL.revokeObjectURL(files[k].u);const bl=new Blob([b],{type:t});files[k]={u:URL.createObjectURL(bl),bl}};
+function start(){W=new Worker('engine.js',{type:'module'});W.onerror=e=>{e.preventDefault();fail('The audio engine stopped. Reload the page and try again.');W.terminate();start()};
+ W.onmessage=({data:m})=>{switch(m.type){
+ case'ready':if(voices.length)return;voices=m.voices;SF=m.sfx;for(const v of voices){const b=document.createElement('button');b.className='vb';b.innerHTML=face(v);b.append(v[0].toUpperCase()+v.slice(1));b.setAttribute('aria-label','Play a sample of the '+v+' voice');b.onclick=()=>{begin();W.postMessage({type:'sample',dir:v,text:hiS?'नमस्ते! मैं आपकी कहानी सुनाने के लिए तैयार हूँ।':'Hello! I am ready to tell your story.'})};$('vs').append(b)}
+  for(const s of SF){const b=document.createElement('button');b.textContent='▶ '+s;b.onclick=()=>{begin();W.postMessage({type:'sfx',name:s})};$('fx').append(b)}read();if(busy)setBusy(true);break;
+ case'download':status(`Downloading the voice model, first time only… ${m.mb.toFixed(0)} MB of 92 MB`,m.p);break;
+ case'status':status(m.text,m.p);break;case'note':toast(m.text);break;
+ case'line':{const l=lines[m.i];if(l){l.at=m.at;l.to=m.end;l.over=m.over;l.late=m.late}break}
+ case'sample':setBusy(false);if(sampA)sampA.pause();url('s',m.wav);sampA=new Audio(files.s.u);sampA.play().catch(()=>toast('Select the button again to play.'));break;
+ case'error':fail(m.text);break;
+ case'done':setBusy(false);info=window.info0=m;$('stale').hidden=true;{const f=new File([m.mix.slice(0,44)],'a.wav',{type:'audio/wav'});$('sh').hidden=!(navigator.canShare&&navigator.canShare({files:[f]}))}info.title=title;info.date=new Date();info.mood=mood;info.seed=seed;info.lines=lines.map(l=>({...l}));url('mix',m.mix);url('voice',m.voice);if(m.bgm)url('bgm',m.bgm);else delete files.bgm;$('d3').disabled=!m.bgm;$('d2').disabled=$('d4').disabled=!m.clips.length;
+  $('au').src=files.mix.u;$('rt').textContent=title+' · '+m.sec.toFixed(1)+' seconds';$('res').classList.add('on');show();draw();$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});break}}}
+$('stop').onclick=()=>{W.terminate();start();setBusy(false);toast('Cancelled.')};
+function begin(){$('err').classList.remove('on');setBusy(true);status('Preparing…',0)}
+$('go').onclick=()=>{if(busy)return;read();if(!lines.length)return fail('Write or paste a script first.');begin();if(!$('au').paused)$('au').pause();W.postMessage({type:'build',job:{lines,mood,seed,musicVol:$('mv').value/100,fxVol:$('fv').value/100}})};
+let rt;$('src').oninput=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!busy){read();stale()}},350)};
+const put=v=>{over={};read.last=null;$('src').value=v;read();stale()};
+$('paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t.trim())return toast('The clipboard is empty. Copy a script first.');put(t);toast('Script pasted.')}catch(e){$('src').focus();$('src').select();toast('Press and hold in the script box, then choose Paste.')}};$('ex1').onclick=()=>put(EX1);$('ex2').onclick=()=>put(EX2);
+$('clr').onclick=()=>{const old=$('src').value;put('');if(old){$('src').focus()}};
+$('tune').onclick=()=>{setSeed(1+Math.floor(Math.random()*9998));info?stale():toast('New tune selected. Select “Create audio” to hear it.')};
+for(const[i,h]of[['lE',false],['lH',true]])$(i).onclick=()=>{hiS=h;$('lE').setAttribute('aria-pressed',!h);$('lH').setAttribute('aria-pressed',h)};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(HELP);toast('Instructions copied.')}catch(e){const t=document.createElement('textarea');t.value=HELP;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();toast(ok?'Instructions copied.':'Copying is blocked in this browser.')}};
+// ---------- result ----------
+function draw(){if(!info)return;const c=$('tl'),r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return;c.width=r.width*d;c.height=r.height*d;const g=c.getContext('2d');g.scale(d,d);const w=r.width,X=s=>s/info.sec*w,mid=88;
+ const pk=info.peaks,mx=Math.max(...pk,.01),n=Math.floor(w/3);for(let i=0;i<n;i++){const s=(i+.5)/n*info.sec,k=info.clips.find(k=>s>=k.at&&s<k.end),a=Math.floor(i/n*pk.length),h=Math.max(1.5,Math.max(...pk.slice(a,a+Math.ceil(pk.length/n)))/mx*58);g.fillStyle=k?COL[k.name]:'#ffffff40';g.fillRect(i*3,mid-h,2,h*2)}
+ g.font='12px system-ui';for(const k of info.clips){g.fillStyle=COL[k.name];g.fillRect(X(k.at),4,Math.max(2,X(k.end)-X(k.at)-2),4);if(X(k.end)-X(k.at)>50)g.fillText(k.name,X(k.at),22)}
+ for(const l of info.lines)if(l.kind=='sfx'&&l.at!=null){g.fillStyle='#fff';g.beginPath();g.arc(X(l.at)+4,160,4,0,7);g.fill();g.fillText(l.text,Math.min(X(l.at)+12,w-60),164)}
+ g.fillStyle='#ffffffb0';const st=info.sec>60?10:5;for(let s=0;s<info.sec;s+=st)g.fillText(s+'s',X(s)+3,183);
+ g.fillStyle='#fff';g.fillRect(Math.min(w-2,X($('au').currentTime)),0,2,r.height)}
+const play=s=>{const a=$('au');if(!a.src)return;a.currentTime=s;a.play().catch(()=>{});a.scrollIntoView({block:'nearest'})};
+$('tl').onclick=e=>{const r=$('tl').getBoundingClientRect();play((e.clientX-r.left)/r.width*info.sec)};
+(function tick(){if(info&&!$('au').paused)draw();requestAnimationFrame(tick)})();$('au').onseeked=draw;addEventListener('resize',draw);
+const save=(bl,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
+$('d1').onclick=()=>save(files.mix.bl,info.title+'.wav');$('d2').onclick=()=>save(files.voice.bl,info.title+'-voice.wav');$('d3').onclick=()=>files.bgm&&save(files.bgm.bl,info.title+'-music.wav');
+$('sh').onclick=()=>navigator.share({files:[new File([files.mix.bl],info.title+'.wav',{type:'audio/wav'})],title:info.title}).catch(()=>{});
+const st=s=>{const ms=Math.round(s*1000),p=(n,l=2)=>String(n).padStart(l,'0');return p(Math.floor(ms/36e5))+':'+p(Math.floor(ms/6e4)%60)+':'+p(Math.floor(ms/1000)%60)+','+p(ms%1000,3)};
+const spoken=()=>info.lines.filter(l=>l.kind=='voice'&&l.at!=null);
+$('d4').onclick=()=>save(new Blob(['\ufeff'+spoken().map((l,i)=>`${i+1}\n${st(l.at)} --> ${st(l.to)}\n${l.text}\n`).join('\n')],{type:'text/plain'}),info.title+'.srt');
+$('d5').onclick=()=>save(new Blob(['\ufeff'+`AUDIO RECORD\nTitle: ${info.title}\nCreated: ${info.date.toLocaleString()}\nLength: ${info.sec.toFixed(1)} seconds\nMade with: Awaaz Studio v${VERSION}\n\nVoice: computer-generated with Kokoro-82M, Apache 2.0 licence (commercial use allowed). No real person's voice was copied by this app.\nMusic: ${info.mood=='none'?'none':info.mood+', tune '+info.seed+', written note by note by this app. No recordings or samples were used.'}\nEffects: generated by this app.\n\nTIMELINE\n${info.lines.filter(l=>l.at!=null).map(l=>`${l.at.toFixed(2)}-${l.to.toFixed(2)} | ${l.dir} | ${l.text}`).join('\n')}\n`],{type:'text/plain'}),info.title+'-record.txt');
+start();
+let ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('inst').hidden=false});addEventListener('appinstalled',()=>{$('inst').hidden=true;toast('Awaaz Studio is installed.')});$('inst').onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;$('inst').hidden=true};
+const pv=LS.get('ver',null);if(pv&&pv!=VERSION)toast('Updated to v'+VERSION+': '+NEWS);LS.set('ver',VERSION);
+</script>
+</body></html>

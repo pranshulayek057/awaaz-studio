@@ -9,8 +9,8 @@ const pine=(c,x,y,s,f)=>{c.fillStyle=f;for(let i=0;i<3;i++){const b=y-s*(.12+i*.
 const round=(c,x,y,s,f)=>{c.fillStyle=f;c.fillRect(x-s*.035,y-s*.4,s*.07,s*.42);dot(c,x,y-s*.6,s*.26,f);dot(c,x-s*.17,y-s*.47,s*.18,f);dot(c,x+s*.18,y-s*.48,s*.19,f)};
 function cloud(c,x,y,s,f){c.fillStyle=f;c.beginPath();for(const[a,b,r]of[[-.9,.02,.42],[-.35,-.28,.56],[.35,-.18,.5],[.9,.04,.38],[0,.1,.5]]){c.moveTo(x+(a+r)*s,y+b*s);c.arc(x+a*s,y+b*s,r*s,0,P)}c.fill()}
 const bird=(c,x,y,s,k,f)=>{c.strokeStyle=f;c.lineWidth=s*.16;c.lineCap='round';c.beginPath();c.moveTo(x-s,y-s*.5*k);c.quadraticCurveTo(x-s*.4,y-s*.35,x,y);c.quadraticCurveTo(x+s*.4,y-s*.35,x+s,y-s*.5*k);c.stroke()};
-// the moon and the sun stay in the open space beside the title
-const orb=(w,h,u,r)=>h<200?[w*.6,h*.24,r*u]:w<700?[w*.89,46,25]:[w*.515,64,42];
+// the moon and the sun stay in the open space at the right edge
+const orb=(w,h,u,r)=>h<200?[w*.6,h*.24,r*u]:w<700?[w*.89,46,25]:[w-Math.max(32,(w-1120)/4),70,w>1400?50:40];
 const U=(w,h)=>Math.min(1.15,Math.max(.12,Math.min(w/1100+.18,h/800)));
 const S={
 forest:{top:'#0f3d35',still(c,w,h,u){sky(c,w,h,[[0,'#0f3d35'],[.3,'#2b7c68'],[.62,'#8fcfae'],[1,'#dff0d8']]);const[x,y,r]=orb(w,h,u,62);glow(c,x,y,r*6.5,'#ffe9a066');dot(c,x,y,r,'#ffe7a0');

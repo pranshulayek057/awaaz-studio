@@ -1,5 +1,5 @@
 // Awaaz Studio: offline files, forced updates and the headers needed for the fast engine
-const V='awaaz-app-1.1.0',BIG=/\.(bin|woff2|png)$/,PLAIN=/\/signin\.html$/;
+const V='awaaz-app-1.1.1',BIG=/\.(bin|woff2|png)$/,PLAIN=/\/signin\.html$/;
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('awaaz-app-')&&k!=V)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('message',e=>{if(e.data=='skip')self.skipWaiting()});

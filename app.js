@@ -1,5 +1,5 @@
 import {baseVoice,moodsOf,isVoice,hinglish,cast} from './auto.js';
-const VERSION='1.1.0',NEWS=['History: every audio and script is saved on this page.','Sync: sign in with Google to see the same data on your phone and PC.','Automatic mode: the app reads the script and chooses the voices, moods and music. You can still choose them yourself.','PIN lock for this page.','Hinglish scripts are converted to Hindi letters and spoken as Hindi.','New bold voice, two new music styles and MP3 downloads.','Moving background, and updates that install by themselves.'];
+const VERSION='1.1.1',NEWS=['New bold Dark theme: black with bright colours.','New Theme button: see a preview of every theme and choose one.'];
 const $=id=>document.getElementById(id),LS={get(k,d){try{return localStorage.getItem('awaaz.'+k)??d}catch(e){return d}},set(k,v){try{v==null?localStorage.removeItem('awaaz.'+k):localStorage.setItem('awaaz.'+k,v)}catch(e){}}};
 const cap=s=>s[0].toUpperCase()+s.slice(1),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 let toastT;const toast=(t,act,fn)=>{const b=$('toast');b.textContent=t;if(act){const x=el('button',{textContent:act,onclick:()=>{b.classList.remove('on');fn()}});x.style.cssText='margin-left:12px;min-height:36px;padding:4px 12px;color:var(--ink)';b.append(x)}b.classList.add('on');try{b.hidePopover();b.showPopover()}catch(e){try{b.showPopover()}catch(e){}}clearTimeout(toastT);toastT=setTimeout(()=>{b.classList.remove('on');try{b.hidePopover()}catch(e){}},act?7000:4200)};
@@ -8,10 +8,11 @@ for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=
 
 // ---------- colours and faces ----------
 const COL={female:'#ff9d78','female 2':'#ffc56b','british lady':'#f7a8c4',male:'#6fd0ff','young man':'#8fb6ff',kid:'#ffe066','kid boy':'#c8ec6a',grandpa:'#d9b999',giant:'#b7a2ff',tiny:'#ff9fe0',whisper:'#cfdcd8',robot:'#8ff0dc'},VOICES=Object.keys(COL);
-const THEMES={forest:['#10312b','Forest','#2c9c84'],midnight:['#161d34','Midnight','#4a5fa8'],candy:['#7a2ea0','Candy','#ff6fae'],sunrise:['#c23a12','Sunrise','#ffb04a']};
+const THEMES={forest:['#10312b','Forest','#2c9c84'],midnight:['#161d34','Midnight','#4a5fa8'],dark:['#000000','Dark','#3a3a42'],candy:['#7a2ea0','Candy','#ff6fae'],sunrise:['#c23a12','Sunrise','#ffb04a']};
 let themeN='forest';
 function theme(t){if(!THEMES[t])t='forest';themeN=t;document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=THEMES[t][0];for(const b of document.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',b.dataset.t==t);seedBg();draw()}
-for(const t in THEMES){const pickT=()=>{theme(t);LS.set('theme',t)},i=el('i');i.style.background=THEMES[t][2];const b=el('button',{title:THEMES[t][1]+' theme',onclick:pickT},i);b.dataset.t=t;b.setAttribute('aria-label',b.title);b.style.border='0';$('themes').append(b);const c=el('button',{textContent:THEMES[t][1],onclick:pickT});c.dataset.t=t;c.style.borderBottom='4px solid '+THEMES[t][2];$('themes2').append(c)}
+for(const t in THEMES){const c=el('button',{className:'tc',innerHTML:`<span class="pv" data-theme="${t}"><span class="ph"><i style="height:8px"></i><i style="height:15px"></i><i style="height:11px"></i></span><span class="pc"><i style="width:80%"></i><i style="width:55%"></i><span class="pb"><i></i><i></i></span></span></span><span class="nm">${THEMES[t][1]}</span>`,onclick:()=>{theme(t);LS.set('theme',t)}});c.dataset.t=t;c.setAttribute('aria-label',THEMES[t][1]+' theme');$('tg').append(c)}
+$('thb').onclick=()=>$('thd').showModal();
 [18,34,46,28,40,22,12].forEach((h,i)=>{const e=el('i');e.style.cssText=`height:${h}px;background:${Object.values(COL)[i*2%12]};animation-delay:${-i*.13}s`;$('wv').append(e)});
 // small drawn faces, one for each voice
 function face(v){const c=COL[v],k='#2b2145',S=`stroke="${k}" stroke-width="3" stroke-linecap="round" fill="none"`;let r=22,b='',f='';
@@ -29,7 +30,7 @@ function face(v){const c=COL[v],k='#2b2145',S=`stroke="${k}" stroke-width="3" st
 
 // ---------- moving background ----------
 const bc=$('bgc'),bx=bc.getContext('2d'),calmM=matchMedia('(prefers-reduced-motion:reduce)');let bits=[],bgOn=LS.get('bg','1')=='1',bgT=0,lvl=0;
-const PAL={forest:{w:['#0d726326','#2c9c8424','#8ccf4d2e'],b:['#2c9c84','#8ccf4d','#f2b84b'],k:'leaf'},midnight:{w:['#8fb6ff1c','#b7a2ff1a','#ff8a4c14'],b:['#ffffff','#b9ccff','#ffe7a8'],k:'star'},candy:{w:['#ff6fae26','#7a2ea01c','#ffc56b33'],b:['#ff8fc2','#c79be8','#ffc56b'],k:'bubble'},sunrise:{w:['#ff8a3c2b','#ffc14d3d','#c23a121c'],b:['#ff9d4d','#ffcf66','#e8703a'],k:'note'}};
+const PAL={forest:{w:['#0d726326','#2c9c8424','#8ccf4d2e'],b:['#2c9c84','#8ccf4d','#f2b84b'],k:'leaf'},midnight:{w:['#8fb6ff1c','#b7a2ff1a','#ff8a4c14'],b:['#ffffff','#b9ccff','#ffe7a8'],k:'star'},dark:{w:['#7c4dff3d','#5a2bd64d','#3b10b366'],b:['#c8ff3e','#ff5a26','#a98bff'],k:'bars'},candy:{w:['#ff6fae26','#7a2ea01c','#ffc56b33'],b:['#ff8fc2','#c79be8','#ffc56b'],k:'bubble'},sunrise:{w:['#ff8a3c2b','#ffc14d3d','#c23a121c'],b:['#ff9d4d','#ffcf66','#e8703a'],k:'note'}};
 function seedBg(){const p=PAL[themeN];bits=Array.from({length:innerWidth<700?16:30},(_,i)=>({x:Math.random(),y:Math.random(),s:.5+Math.random(),v:.3+Math.random()*.7,p:Math.random()*7,c:p.b[i%3]}));bgFrame(0,true)}
 function level(){const a=$('au');if(!info||a.paused||!info.peaks)return 0;return info.peaks[Math.floor(a.currentTime/info.sec*info.peaks.length)]||0}
 function bgFrame(now,force){if(!force&&(document.hidden||!bgOn||calmM.matches))return;const d=Math.min(1.5,devicePixelRatio||1),w=innerWidth,h=innerHeight;if(bc.width!=Math.round(w*d)||bc.height!=Math.round(h*d)){bc.width=Math.round(w*d);bc.height=Math.round(h*d)}
@@ -38,6 +39,7 @@ function bgFrame(now,force){if(!force&&(document.hidden||!bgOn||calmM.matches))r
   for(const b of bits){const dir=p.k=='leaf'?1:-1,y=((b.y+dir*t*.012*b.v)%1+1)%1*(h+60)-30,x=b.x*w+Math.sin(t*.4*b.v+b.p)*34,r=(p.k=='star'?2.2:9)*b.s*(1+lvl*.7);bx.save();bx.translate(x,p.k=='star'?b.y*h:y);bx.fillStyle=bx.strokeStyle=b.c;bx.globalAlpha=p.k=='star'?.35+.5*Math.abs(Math.sin(t*b.v+b.p)):.42;
     if(p.k=='leaf'){bx.rotate(t*.5*b.v+b.p);bx.beginPath();bx.moveTo(-r,0);bx.quadraticCurveTo(0,-r,r,0);bx.quadraticCurveTo(0,r,-r,0);bx.fill()}
     else if(p.k=='bubble'){bx.lineWidth=2;bx.beginPath();bx.arc(0,0,r,0,7);bx.stroke();bx.beginPath();bx.arc(-r*.3,-r*.35,r*.2,0,7);bx.fill()}
+    else if(p.k=='bars'){for(let i=0;i<3;i++){const q=r*(.7+.9*Math.abs(Math.sin(t*2*b.v+b.p+i*1.3)));bx.fillRect((i-1)*r*.6-r*.17,-q/2,r*.34,q)}}
     else if(p.k=='note'){bx.rotate(Math.sin(t*b.v+b.p)*.3);bx.beginPath();bx.ellipse(-r*.4,r*.7,r*.45,r*.34,-.4,0,7);bx.fill();bx.fillRect(-.5,-r,r*.2,r*1.7);bx.beginPath();bx.moveTo(0,-r);bx.quadraticCurveTo(r*.9,-r*.7,r*.6,0);bx.lineWidth=r*.2;bx.stroke()}
     else{bx.beginPath();bx.arc(0,0,r,0,7);bx.fill()}bx.restore()}}
 $('bgon').checked=bgOn;$('bgon').onchange=()=>{bgOn=$('bgon').checked;LS.set('bg',bgOn?'1':'0');bgFrame(performance.now(),true)};

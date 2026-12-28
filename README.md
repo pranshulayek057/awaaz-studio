@@ -1,10 +1,14 @@
-# Awaaz Studio v1.1.0
+# Awaaz Studio v1.1.1
 
 Paste a script and get a voice track with original music and sound effects. It runs in the browser on PC and phone. There are no charges, accounts or limits.
 
 **Open the app:** https://pranshulayek057.github.io/awaaz-studio/
 
 The first audio downloads the voice engine and model once (about 105 MB). After that the app also works offline. Updates install by themselves.
+
+## New in v1.1.1
+- **Bold Dark theme:** black with bright colours.
+- **Theme button** with a preview of all five themes: Forest, Midnight, Dark, Candy and Sunrise.
 
 ## New in v1.1.0
 - **Automatic mode:** the app reads the script and chooses voices, moods and music. Manual choices always win.

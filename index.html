@@ -13,7 +13,7 @@
 <body>
 <canvas id="bgc" aria-hidden="true"></canvas>
 <header><div><div id="wv" aria-hidden="true"></div><div><h1>Awaaz Studio</h1><p>Paste a script. Get a voice track with original music.</p></div>
-<div id="tools"><button id="inst" hidden>Install app</button><button id="hb">History</button><button id="syb" data-s="">Sync</button><button id="lk" hidden>Lock</button><button id="set">Settings</button><div id="themes" role="group" aria-label="Theme"></div></div></div></header>
+<div id="tools"><button id="inst" hidden>Install app</button><button id="hb">History</button><button id="syb" data-s="">Sync</button><button id="lk" hidden>Lock</button><button id="thb">Theme</button><button id="set">Settings</button></div></div></header>
 <main>
 <section id="sc"><h2><label for="src">Script</label></h2>
 <textarea id="src" spellcheck="false" placeholder="0-5 | female, happy | Words to speak"></textarea>
@@ -49,9 +49,12 @@
 <h3>PIN lock</h3><p class="mut" id="pst" style="margin:0 0 8px"></p>
 <form id="pf"><div class="row" style="margin-top:0"><input type="password" id="p1" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="New PIN, 4 to 6 digits" aria-label="New PIN" style="flex:1 1 180px"><input type="password" id="p2" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Repeat the PIN" aria-label="Repeat the PIN" style="flex:1 1 140px"><button type="submit" id="pset">Set PIN</button><button type="button" id="prem" hidden>Remove PIN</button></div></form>
 <h3>Voices</h3><label class="tg"><span>Story narrator, when the script names no voice</span><select id="nar" style="border:1px solid var(--line);border-radius:8px;padding:8px;min-height:44px;background:var(--sel)"></select></label>
-<h3>Look</h3><div id="themes2" role="group" aria-label="Theme"></div><label class="tg"><span>Moving background</span><input type="checkbox" id="bgon"></label>
 <h3>Updates</h3><p class="mut" id="ust" style="margin:0 0 8px"></p><div class="row" style="margin-top:0"><button id="upd">Check for updates</button><button id="wn">What is new</button></div>
 </dialog>
+<dialog id="thd" aria-labelledby="tt"><div class="dh"><h2 id="tt">Choose a theme</h2><button data-x>Close</button></div>
+<div id="tg" role="group" aria-label="Themes"></div>
+<label class="tg"><span>Moving background</span><input type="checkbox" id="bgon"></label>
+<div class="row"><button class="go" data-x>Done</button></div></dialog>
 <dialog id="news" aria-labelledby="nt"><div class="dh"><h2 id="nt"></h2></div><ul id="nl"></ul><button class="go" data-x>Continue</button></dialog>
 <div id="lock" role="dialog" aria-modal="true" aria-label="Enter PIN"><div><h2>Enter your PIN</h2><div id="dots" aria-hidden="true"></div><div id="lmsg" role="status"></div><div id="pad"></div><button id="fgt">Forgot PIN</button></div></div>
 <div id="toast" role="status" popover="manual"></div>
